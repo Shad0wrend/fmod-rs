@@ -289,11 +289,6 @@ fmod_enum! {
         At9             = FMOD_SOUND_TYPE_AT9,
         /// Vorbis bit-stream supported by FSB (.fsb) container format.
         Vorbis          = FMOD_SOUND_TYPE_VORBIS,
-        /// Microsoft Media Foundation decoder (.asf, .wma, .wmv, .mp4, .m4a). Platform provided decoder, available only on UWP.
-        ///
-        /// Removed from the FMOD 2.04 C API when UWP support was dropped.
-        #[*cfg(not(fmod_has_version = "2.04.00"))]
-        MediaFoundation = FMOD_SOUND_TYPE_MEDIA_FOUNDATION,
         /// Google Media Codec decoder (.m4a, .mp4). Platform provided decoder, available only on Android.
         MediaCodec      = FMOD_SOUND_TYPE_MEDIACODEC,
         /// FMOD Adaptive Differential Pulse Code Modulation bit-stream supported by FSB (.fsb) container format.
