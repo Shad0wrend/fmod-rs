@@ -241,7 +241,7 @@ impl System {
     /// - Virtualization of [Channel]s based on their audibility.
     /// - Mixing for non-realtime output types. See comment below.
     /// - Streaming if using [InitFlags::StreamFromUpdate].
-    /// - Mixing if using [InitFlags::MixFromUpdate].
+    /// - Mixing if using `InitFlags::MixFromUpdate` (removed from the C API in FMOD 2.04).
     /// - Firing callbacks that are deferred until Update.
     ///
     /// - DSP cleanup.
@@ -308,7 +308,15 @@ fmod_flags! {
         /// No stream thread is created internally. Streams are driven from [System::update]. Mainly used with non-realtime outputs.
         StreamFromUpdate       = FMOD_INIT_STREAM_FROM_UPDATE,
         /// No mixer thread is created internally. Mixing is driven from [System::update]. Only applies to polling based output modes such as [OutputType::NoSound], [OutputType::WavWriter].
+        ///
+        /// Removed from the FMOD 2.04 C API as redundant; on 2.04 this legacy
+        /// flag value is retained for source compatibility only.
+        #[cfg(not(fmod_has_version = "2.04.00"))]
         MixFromUpdate          = FMOD_INIT_MIX_FROM_UPDATE,
+        /// Legacy FMOD 2.02/2.03 flag bit removed from the FMOD 2.04 C API as
+        /// redundant; retained for source compatibility only.
+        #[cfg(fmod_has_version = "2.04.00")]
+        MixFromUpdate          = 0x00000002,
         /// 3D calculations will be performed in right-handed coordinates.
         RightHanded3d          = FMOD_INIT_3D_RIGHTHANDED,
         /// Enables hard clipping of output values greater than 1.0 or less than -1.0.

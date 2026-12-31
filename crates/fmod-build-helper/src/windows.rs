@@ -10,6 +10,10 @@ fn path_from_registry(key: &str) -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
+pub fn find_fmod_home() -> Option<PathBuf> {
+    path_from_registry(r"Software\FMOD Studio API Windows").map(PathBuf::from)
+}
+
 pub fn find_fmod_pc() -> Option<[PathBuf; 2]> {
     let fmod_dir = path_from_registry(r"Software\FMOD Studio API Windows")?;
     Some([

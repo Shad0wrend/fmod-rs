@@ -113,6 +113,8 @@ pub mod dsp {
         processing::*,
     };
 }
+#[cfg(fmod_has_version = "2.04.00")]
+pub use self::dsp::DspMode;
 pub use self::dsp::{
     CpuDurations, DspCallback, DspInfo, DspParam, DspParamMut, DspParamValue, DspType, WetDryMix,
 };

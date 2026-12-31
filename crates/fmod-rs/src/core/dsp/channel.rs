@@ -1,3 +1,6 @@
+#[cfg(fmod_has_version = "2.04.00")]
+use fmod::{raw::*, *};
+#[cfg(not(fmod_has_version = "2.04.00"))]
 use {
     fmod::{raw::*, *},
     std::ptr,
@@ -15,6 +18,15 @@ impl Dsp {
         num_channels: i32,
         source_speaker_mode: SpeakerMode,
     ) -> Result {
+        #[cfg(fmod_has_version = "2.04.00")]
+        // FMOD 2.04 renamed this to FMOD_DSP_SetInputChannelFormat and removed
+        // the deprecated channelmask parameter.
+        ffi!(FMOD_DSP_SetInputChannelFormat(
+            self.as_raw(),
+            num_channels,
+            source_speaker_mode.into_raw(),
+        ))?;
+        #[cfg(not(fmod_has_version = "2.04.00"))]
         ffi!(FMOD_DSP_SetChannelFormat(
             self.as_raw(),
             /* channel_mask */ 0, // deprecated
@@ -28,6 +40,15 @@ impl Dsp {
     pub fn get_channel_format(&self) -> Result<(i32, SpeakerMode)> {
         let mut num_channels = 0;
         let mut source_speaker_mode = SpeakerMode::zeroed();
+        #[cfg(fmod_has_version = "2.04.00")]
+        // FMOD 2.04 renamed this to FMOD_DSP_GetInputChannelFormat and removed
+        // the deprecated channelmask parameter.
+        ffi!(FMOD_DSP_GetInputChannelFormat(
+            self.as_raw(),
+            &mut num_channels,
+            source_speaker_mode.as_raw_mut(),
+        ))?;
+        #[cfg(not(fmod_has_version = "2.04.00"))]
         ffi!(FMOD_DSP_GetChannelFormat(
             self.as_raw(),
             /* channel_mask */ ptr::null_mut(), // deprecated
@@ -46,6 +67,15 @@ impl Dsp {
     ) -> Result<(i32, SpeakerMode)> {
         let mut out_channels = 0;
         let mut out_speaker_mode = SpeakerMode::zeroed();
+        #[cfg(fmod_has_version = "2.04.00")]
+        ffi!(FMOD_DSP_GetOutputChannelFormat(
+            self.as_raw(),
+            in_channels,
+            in_speaker_mode.into_raw(),
+            &mut out_channels,
+            out_speaker_mode.as_raw_mut(),
+        ))?;
+        #[cfg(not(fmod_has_version = "2.04.00"))]
         ffi!(FMOD_DSP_GetOutputChannelFormat(
             self.as_raw(),
             /* channel_mask */ 0, // deprecated

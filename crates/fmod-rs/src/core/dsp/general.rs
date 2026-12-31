@@ -38,6 +38,16 @@ impl Dsp {
     /// Retrieves information about this DSP unit.
     pub fn get_info(&self) -> Result<DspInfo> {
         let mut info = DspInfo::default();
+        #[cfg(fmod_has_version = "2.04.00")]
+        // FMOD 2.04 replaced config_width/config_height with a DSP mode.
+        ffi!(FMOD_DSP_GetInfo(
+            self.as_raw(),
+            &mut info.name as *mut _ as *mut _,
+            &mut info.version,
+            &mut info.channels,
+            info.mode.as_raw_mut(),
+        ))?;
+        #[cfg(not(fmod_has_version = "2.04.00"))]
         ffi!(FMOD_DSP_GetInfo(
             self.as_raw(),
             &mut info.name as *mut _ as *mut _,
@@ -147,6 +157,19 @@ raw! {
     }
 }
 
+#[cfg(fmod_has_version = "2.04.00")]
+fmod_enum! {
+    /// Whether a DSP unit is a filter or a generator (FMOD 2.04+).
+    #[derive(Default)]
+    pub enum DspMode: FMOD_DSP_MODE where const { self <= FMOD_DSP_MODE_GENERATOR } {
+        #[default]
+        /// Filter DSP: consumes input and produces output.
+        Filter    = FMOD_DSP_MODE_FILTER,
+        /// Generator DSP: produces output without input.
+        Generator = FMOD_DSP_MODE_GENERATOR,
+    }
+}
+
 /// Information about a DSP unit.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct DspInfo {
@@ -154,10 +177,15 @@ pub struct DspInfo {
     version: u32,
     /// Number of channels this unit processes where 0 represents "any".
     pub channels: i32,
+    #[cfg(not(fmod_has_version = "2.04.00"))]
     /// Configuration dialog box width where 0 represents "no dialog box".
     pub config_width: i32,
+    #[cfg(not(fmod_has_version = "2.04.00"))]
     /// Configuration dialog box height where 0 represents "no dialog box".
     pub config_height: i32,
+    #[cfg(fmod_has_version = "2.04.00")]
+    /// Whether this DSP unit is a filter or a generator (FMOD 2.04+).
+    pub mode: DspMode,
 }
 
 impl DspInfo {

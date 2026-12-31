@@ -187,6 +187,9 @@ fmod_enum! {
         AAudio       = FMOD_OUTPUTTYPE_AAUDIO,
         /// HTML5 - Web Audio AudioWorkletNode output. (Default on HTML5 if available)
         AudioWorklet = FMOD_OUTPUTTYPE_AUDIOWORKLET,
+        #[*cfg(fmod_has_version = "2.04.00")]
+        /// HTML5 - Pthread Web Audio AudioWorkletNode output (pthread library only), for uninterrupted background mixing.
+        AudioWorkletP = FMOD_OUTPUTTYPE_AUDIOWORKLETP,
         /// Mac / iOS - PHASE framework. (Disabled)
         Phase        = FMOD_OUTPUTTYPE_PHASE,
         /// OpenHarmony - OHAudio.

@@ -17,15 +17,20 @@ fn main() {
     let major_version: u8 = version[1].parse().unwrap();
     let minor_version: u8 = version[2].parse().unwrap();
 
-    assert_eq!(product_version, 2, "Only FMOD 2.02 and 2.03 are supported");
-    if !matches!(major_version, 2 | 3) {
-        warning("Only FMOD 2.02 and 2.03 are supported. Use other versions at your own risk.");
+    assert_eq!(
+        product_version, 2,
+        "Only FMOD 2.02, 2.03 and 2.04 are supported"
+    );
+    if !matches!(major_version, 2 | 3 | 4) {
+        warning(
+            "Only FMOD 2.02, 2.03 and 2.04 are supported. Use other versions at your own risk.",
+        );
     }
 
-    rustc_check_cfg_values("fmod_version_major", &["2", "3"]);
+    rustc_check_cfg_values("fmod_version_major", &["2", "3", "4"]);
     rustc_cfg_value("fmod_version_major", &format!("{major_version}"));
 
-    rustc_check_cfg_values("fmod_has_version_major", &["2", "3"]);
+    rustc_check_cfg_values("fmod_has_version_major", &["2", "3", "4"]);
     for version in 2..=major_version {
         rustc_cfg_value("fmod_has_version_major", &format!("{version}"));
     }
@@ -41,7 +46,7 @@ fn main() {
         rustc_cfg_value("fmod_has_version_minor", &format!("{version}"));
     }
 
-    for major in 2..=3 {
+    for major in 2..=4 {
         let possible_versions: Vec<_> = (0..=99)
             .map(|minor| format!("2.{major:02}.{minor:02}"))
             .collect();
@@ -62,6 +67,13 @@ fn main() {
     if major_version > 2 {
         for minor in 3..=33 {
             rustc_cfg_value("fmod_has_version", &format!("2.02.{minor:02}"));
+        }
+    }
+    if major_version > 3 {
+        // All 2.03.x releases precede 2.04, so cumulative 2.03 version gates
+        // (e.g. fmod_has_version = "2.03.09") must still be set on 2.04.
+        for minor in 0..=99 {
+            rustc_cfg_value("fmod_has_version", &format!("2.03.{minor:02}"));
         }
     }
 

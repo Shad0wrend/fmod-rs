@@ -149,7 +149,7 @@ fmod_struct! {
     ///
     /// The use of [ThreadType::Convolution1] or [ThreadType::Convolution2] can be controlled with [AdvancedSettings::max_convolution_threads].
     pub struct CpuUsage = FMOD_CPU_USAGE {
-        /// DSP mixing engine CPU usage. Percentage of [ThreadType::Mixer], or main thread if [InitFlags::MixFromUpdate] flag is used with [System::init].
+        /// DSP mixing engine CPU usage. Percentage of [ThreadType::Mixer], or main thread if `InitFlags::MixFromUpdate` (pre-2.04) is used with [System::init].
         pub dsp: f32,
         /// Streaming engine CPU usage. Percentage of [ThreadType::Stream], or main thread if [InitFlags::StreamFromUpdate] flag is used with [System::init].
         pub stream: f32,
